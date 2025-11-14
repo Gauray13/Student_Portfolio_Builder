@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Template 2 — Fill Details</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .background-slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+    
+    .background-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+    
+    .background-slide.active {
+      opacity: 1;
+    }
+    
+    .background-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, 
+        rgba(0, 0, 0, 0.7) 0%, 
+        rgba(0, 0, 0, 0.5) 50%, 
+        rgba(0, 0, 0, 0.7) 100%);
+      z-index: -1;
+    }
+    
+    .topbar {
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      z-index: 10;
+    }
+    
+    .topbar h1 {
+      background: linear-gradient(45deg, #fff, #e5e7eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin: 0;
+      padding: 1rem;
+    }
+    
+    .form-wrap {
+      max-width: 900px;
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      padding: 2rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .form-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+      border-radius: 20px;
+      z-index: -1;
+    }
+    
+    fieldset {
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+    }
+    
+    legend {
+      padding: 0 1rem;
+      font-weight: bold;
+      color: white;
+      background: rgba(37, 99, 235, 0.8);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+    
+    label {
+      display: block;
+      margin-top: 0.5rem;
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+    
+    /* FIXED: Better text visibility in form fields */
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #1f2937;
+      font-family: 'Poppins', sans-serif;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+    }
+    
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="url"]:focus,
+    input[type="tel"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+      color: #1f2937;
+    }
+    
+    input[type="file"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #1f2937;
+      backdrop-filter: blur(10px);
+    }
+    
+    input::placeholder,
+    textarea::placeholder {
+      color: #6b7280;
+      opacity: 0.8;
+    }
+    
+    /* Fix for browser autofill */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    textarea:-webkit-autofill:hover,
+    textarea:-webkit-autofill:focus {
+      -webkit-text-fill-color: #1f2937 !important;
+      -webkit-box-shadow: 0 0 0px 1000px rgba(255, 255, 255, 0.9) inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn.primary {
+      background: linear-gradient(45deg, #2563eb, #3b82f6);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+    }
+    
+    .btn.primary:hover {
+      background: linear-gradient(45deg, #1d4ed8, #2563eb);
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* Background controls */
+    .bg-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .bg-btn {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+    }
+    
+    .bg-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+      .form-wrap {
+        margin: 10px;
+        padding: 1.5rem;
+      }
+      
+      .form-actions {
+        justify-content: center;
+      }
+      
+      .btn {
+        flex: 1;
+        min-width: 120px;
+      }
+      
+      .bg-controls {
+        bottom: 10px;
+        right: 10px;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Slideshow -->
+  <div class="background-slideshow" id="backgroundSlideshow"></div>
+  <div class="background-overlay"></div>
+  
+  <!-- Background Controls -->
+  <div class="bg-controls">
+    <button class="bg-btn" onclick="previousBackground()">← Prev</button>
+    <button class="bg-btn" onclick="toggleSlideshow()" id="slideshowToggle">Pause</button>
+    <button class="bg-btn" onclick="nextBackground()">Next →</button>
+  </div>
+
+  <header class="topbar">
+    <h1>Template 2 — Fill Your Details</h1>
+  </header>
+
+  <form id="template2Form" class="form-wrap">
+    <fieldset>
+      <legend>Photo</legend>
+      <input type="file" id="t2_photo" accept="image/*" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Header</legend>
+      <label>Full Name</label>
+      <input type="text" id="t2_name" required placeholder="Enter your full name" />
+      <label>Job Title (optional)</label>
+      <input type="text" id="t2_title" placeholder="e.g., Software Engineer" />
+    </fieldset>
+
+    <fieldset>
+      <legend>About</legend>
+      <label>About Me</label>
+      <textarea id="t2_about" rows="4" placeholder="Tell us about yourself..."></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contact</legend>
+      <label>Email</label><input type="email" id="t2_email" required placeholder="yourname@gmail.com" />
+      <label>Phone</label><input type="tel" id="t2_phone" required placeholder="+91 1122334455" />
+      <label>Address</label><input type="text" id="t2_address" placeholder="Your address" />
+      <label>Website (optional)</label><input type="url" id="t2_website" placeholder="https://yourwebsite.com" />
+      <label>LinkedIn (optional)</label><input type="url" id="t2_linkedin" placeholder="https://linkedin.com/in/yourprofile" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Skills & Languages</legend>
+      <label>Skills (one per line)</label>
+      <textarea id="t2_skills" rows="4" placeholder="HTML&#10;CSS&#10;JavaScript"></textarea>
+      <label>Languages (one per line)</label>
+      <textarea id="t2_languages" rows="3" placeholder="English&#10;Hindi"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Education</legend>
+      <textarea id="t2_education" rows="4" placeholder="BSc in Computer Science — XYZ University (2021)&#10;..."></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Experience</legend>
+      <textarea id="t2_experience" rows="6" placeholder="Company — Role (Year-Year)&#10;• Responsibility 1&#10;• Responsibility 2&#10;&#10;Company — Role (Year-Year)&#10;• ..."></textarea>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="button" class="btn" onclick="goHome()">Home</button>
+      <button type="button" class="btn" onclick="goBack()">Back</button>
+      <button type="reset" class="btn">Reset</button>
+      <button type="submit" class="btn primary">Submit</button>
+    </div>
+  </form>
+
+  <script src="script.js"></script>
+  <script>
+    // Background images configuration
+    const backgroundImages = [
+      'assets/backgrounds/bg1.jpg',
+      'assets/backgrounds/bg2.jpg',
+      'assets/backgrounds/bg3.jpg',
+      'assets/backgrounds/bg4.jpg',
+      'assets/backgrounds/bg5.jpg',
+      'assets/backgrounds/bg6.jpg'
+    ];
+    
+    const fallbackImages = [
+      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80',
+      'https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80',
+      'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80',
+      'https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80',
+      'https://images.unsplash.com/photo-1547658719-da2b51169166?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80'
+    ];
+    
+    let currentBgIndex = 0;
+    let slideshowInterval;
+    let isSlideshowRunning = true;
+    
+    function initBackgroundSlideshow() {
+      const slideshowContainer = document.getElementById('backgroundSlideshow');
+      const imagesToUse = backgroundImages.length > 0 ? backgroundImages : fallbackImages;
+      
+      imagesToUse.forEach((imageUrl, index) => {
+        const slide = document.createElement('div');
+        slide.className = `background-slide ${index === 0 ? 'active' : ''}`;
+        slide.style.backgroundImage = `url('${imageUrl}')`;
+        slideshowContainer.appendChild(slide);
+      });
+      
+      startSlideshow();
+    }
+    
+    function startSlideshow() {
+      if (slideshowInterval) clearInterval(slideshowInterval);
+      
+      slideshowInterval = setInterval(() => {
+        nextBackground();
+      }, 5000);
+      
+      isSlideshowRunning = true;
+      document.getElementById('slideshowToggle').textContent = 'Pause';
+    }
+    
+    function stopSlideshow() {
+      if (slideshowInterval) {
+        clearInterval(sslideshowInterval);
+        slideshowInterval = null;
+      }
+      isSlideshowRunning = false;
+      document.getElementById('slideshowToggle').textContent = 'Play';
+    }
+    
+    function toggleSlideshow() {
+      if (isSlideshowRunning) {
+        stopSlideshow();
+      } else {
+        startSlideshow();
+      }
+    }
+    
+    function nextBackground() {
+      const slides = document.querySelectorAll('.background-slide');
+      if (slides.length === 0) return;
+      
+      slides[currentBgIndex].classList.remove('active');
+      currentBgIndex = (currentBgIndex + 1) % slides.length;
+      slides[currentBgIndex].classList.add('active');
+    }
+    
+    function previousBackground() {
+      const slides = document.querySelectorAll('.background-slide');
+      if (slides.length === 0) return;
+      
+      slides[currentBgIndex].classList.remove('active');
+      currentBgIndex = (currentBgIndex - 1 + slides.length) % slides.length;
+      slides[currentBgIndex].classList.add('active');
+    }
+    
+    // Check if user is logged in
+    if (localStorage.getItem('isLoggedIn') !== 'true') {
+      window.location.href = 'login.html';
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      initBackgroundSlideshow();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Choose Resume Template</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Additional inline styles for index.html */
+    .index body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .background-slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+    
+    .background-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+    
+    .background-slide.active {
+      opacity: 1;
+    }
+    
+    .background-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, 
+        rgba(0, 0, 0, 0.7) 0%, 
+        rgba(0, 0, 0, 0.5) 50%, 
+        rgba(0, 0, 0, 0.7) 100%);
+      z-index: -1;
+    }
+    
+    .index .topbar {
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      z-index: 10;
+    }
+    
+    .index .topbar h1 {
+      background: linear-gradient(45deg, #fff, #e5e7eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .index .topbar p {
+      color: #d1d5db;
+    }
+    
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      padding: 3rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .template-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 2.5rem;
+      border-radius: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .template-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+      border-radius: 20px;
+      z-index: -1;
+    }
+    
+    .template-card::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, #96ceb4, #4ecdc4, #45b7d1, #4590d1, #4574d1, #454ad1, #2c1fdf);
+      background-size: 400%;
+      border-radius: 22px;
+      z-index: -2;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      animation: gradientShift 8s ease infinite;
+    }
+    
+    .template-card:hover::after {
+      opacity: 1;
+    }
+    
+    .template-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .template-card h2 {
+      font-size: 1.75rem;
+      margin: 0 0 1rem 0;
+      color: white;
+      font-weight: 600;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .template-card p {
+      color: #e5e7eb;
+      margin: 0 0 2rem 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    
+    .template-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    
+    .btn { 
+      padding: 0.75rem 1.5rem; 
+      border: none; 
+      background: rgba(255, 255, 255, 0.2); 
+      color: #fff; 
+      border-radius: 12px; 
+      cursor: pointer; 
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover { 
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn.primary { 
+      background: linear-gradient(45deg, #2563eb, #3b82f6);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+    }
+    
+    .btn.primary:hover { 
+      background: linear-gradient(45deg, #1d4ed8, #2563eb);
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+    }
+    
+    .preview-container {
+      margin: 3rem auto;
+      text-align: center;
+      max-width: 900px;
+      padding: 0 2rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+    
+    .preview-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+      border-radius: 20px;
+      z-index: -1;
+    }
+    
+    .preview-container h2 {
+      font-size: 2rem;
+      margin: 0 0 2rem 0;
+      color: white;
+      font-weight: 600;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .preview-container img {
+      max-width: 100%;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      margin-top: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease;
+    }
+    
+    .preview-container img:hover {
+      transform: scale(1.02);
+    }
+    
+    /* Animation for gradient border */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    /* Floating animation for cards */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .template-card {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .template-card:nth-child(2) { animation-delay: 0.2s; }
+    .template-card:nth-child(3) { animation-delay: 0.4s; }
+    .template-card:nth-child(4) { animation-delay: 0.6s; }
+    .template-card:nth-child(5) { animation-delay: 0.8s; }
+    .template-card:nth-child(6) { animation-delay: 1.0s; }
+    .template-card:nth-child(7) { animation-delay: 1.2s; }
+    .template-card:nth-child(8) { animation-delay: 1.4s; }
+    .template-card:nth-child(9) { animation-delay: 1.6s; }
+    
+    /* Background controls */
+    .bg-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .bg-btn {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+    }
+    
+    .bg-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .template-grid {
+        grid-template-columns: 1fr;
+        padding: 2rem 1rem;
+        gap: 1.5rem;
+      }
+      
+      .template-card {
+        padding: 2rem;
+      }
+      
+      .template-buttons {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+      
+      .preview-container {
+        padding: 2rem 1.5rem;
+        margin: 2rem 1rem;
+      }
+      
+      .bg-controls {
+        bottom: 10px;
+        right: 10px;
+        flex-direction: column;
+      }
+    }
+    
+    /* User info styles */
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: #d1d5db;
+    }
+    
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.8) !important;
+      border: 1px solid rgba(239, 68, 68, 0.5) !important;
+    }
+    
+    .logout-btn:hover {
+      background: rgba(220, 38, 38, 0.9) !important;
+    }
+  </style>
+</head>
+<body class="index">
+  <!-- Background Slideshow -->
+  <div class="background-slideshow" id="backgroundSlideshow">
+    <!-- Background images will be added dynamically -->
+  </div>
+  <div class="background-overlay"></div>
+  
+  <!-- Background Controls -->
+  <div class="bg-controls">
+    <button class="bg-btn" onclick="previousBackground()">← Prev</button>
+    <button class="bg-btn" onclick="toggleSlideshow()" id="slideshowToggle">Pause</button>
+    <button class="bg-btn" onclick="nextBackground()">Next →</button>
+  </div>
+
+  <header class="topbar">
+    <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+      <div>
+        <h1>Portfolio Builder</h1>
+        <p>Select a template to start</p>
+      </div>
+      <div class="user-info">
+        <span>Welcome, <span id="usernameDisplay" style="color: #60a5fa; font-weight: 600;"></span></span>
+        <button class="btn logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="template-grid">
+    <!-- Template cards remain the same -->
+    <div class="template-card">
+      <h2>Template 1</h2>
+      <p>Dark sidebar layout</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template1')">Choose</button>
+        <button class="btn" onclick="showPreview('template1')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 2</h2>
+      <p>Clean blue layout</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template2')">Choose</button>
+        <button class="btn" onclick="showPreview('template2')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 3</h2>
+      <p>Minimal white & green</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template3')">Choose</button>
+        <button class="btn" onclick="showPreview('template3')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 4</h2>
+      <p>Modern purple gradient</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template4')">Choose</button>
+        <button class="btn" onclick="showPreview('template4')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 5</h2>
+      <p>Professional orange theme</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template5')">Choose</button>
+        <button class="btn" onclick="showPreview('template5')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 6</h2>
+      <p>Creative teal design</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template6')">Choose</button>
+        <button class="btn" onclick="showPreview('template6')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 7</h2>
+      <p>Elegant pink layout</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template7')">Choose</button>
+        <button class="btn" onclick="showPreview('template7')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 8</h2>
+      <p>Modern gray theme</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template8')">Choose</button>
+        <button class="btn" onclick="showPreview('template8')">Preview</button>
+      </div>
+    </div>
+
+    <div class="template-card">
+      <h2>Template 9</h2>
+      <p>Vibrant red layout</p>
+      <div class="template-buttons">
+        <button class="btn primary" onclick="goToForm('template9')">Choose</button>
+        <button class="btn" onclick="showPreview('template9')">Preview</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Preview Section -->
+  <div class="preview-container">
+    <h2>Template Preview</h2>
+    <img id="templatePreview" src="assets/defaultTemp.png" alt="Template Preview" />
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Background images configuration - REPLACE THESE WITH YOUR OWN IMAGES
+    const backgroundImages = [
+      'assets/backgrounds/bg1.jpg',
+      'assets/backgrounds/bg2.jpg',
+      'assets/backgrounds/bg3.jpg',
+      'assets/backgrounds/bg4.jpg',
+      'assets/backgrounds/bg5.jpg',
+      'assets/backgrounds/bg6.jpg'
+    ];
+    
+    // Fallback images in case your images don't load
+    const fallbackImages = [
+      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80',
+      'https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80',
+      'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80',
+      'https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80',
+      'https://images.unsplash.com/photo-1547658719-da2b51169166?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80'
+    ];
+    
+    let currentBgIndex = 0;
+    let slideshowInterval;
+    let isSlideshowRunning = true;
+    
+    // Initialize background slideshow
+    function initBackgroundSlideshow() {
+      const slideshowContainer = document.getElementById('backgroundSlideshow');
+      const imagesToUse = backgroundImages.length > 0 ? backgroundImages : fallbackImages;
+      
+      // Create background slides
+      imagesToUse.forEach((imageUrl, index) => {
+        const slide = document.createElement('div');
+        slide.className = `background-slide ${index === 0 ? 'active' : ''}`;
+        slide.style.backgroundImage = `url('${imageUrl}')`;
+        slideshowContainer.appendChild(slide);
+      });
+      
+      // Start slideshow
+      startSlideshow();
+    }
+    
+    // Start automatic slideshow
+    function startSlideshow() {
+      if (slideshowInterval) clearInterval(slideshowInterval);
+      
+      slideshowInterval = setInterval(() => {
+        nextBackground();
+      }, 5000); // Change image every 5 seconds
+      
+      isSlideshowRunning = true;
+      document.getElementById('slideshowToggle').textContent = 'Pause';
+    }
+    
+    // Stop slideshow
+    function stopSlideshow() {
+      if (slideshowInterval) {
+        clearInterval(slideshowInterval);
+        slideshowInterval = null;
+      }
+      isSlideshowRunning = false;
+      document.getElementById('slideshowToggle').textContent = 'Play';
+    }
+    
+    // Toggle slideshow
+    function toggleSlideshow() {
+      if (isSlideshowRunning) {
+        stopSlideshow();
+      } else {
+        startSlideshow();
+      }
+    }
+    
+    // Next background
+    function nextBackground() {
+      const slides = document.querySelectorAll('.background-slide');
+      if (slides.length === 0) return;
+      
+      slides[currentBgIndex].classList.remove('active');
+      currentBgIndex = (currentBgIndex + 1) % slides.length;
+      slides[currentBgIndex].classList.add('active');
+    }
+    
+    // Previous background
+    function previousBackground() {
+      const slides = document.querySelectorAll('.background-slide');
+      if (slides.length === 0) return;
+      
+      slides[currentBgIndex].classList.remove('active');
+      currentBgIndex = (currentBgIndex - 1 + slides.length) % slides.length;
+      slides[currentBgIndex].classList.add('active');
+    }
+    
+    // Show preview function
+    function showPreview(tpl) {
+      const previewImage = document.getElementById('templatePreview');
+      switch(tpl) {
+        case 'template1':
+          previewImage.src = 'assets/Temp1.png';
+          break;
+        case 'template2':
+          previewImage.src = 'assets/Temp2.png';
+          break;
+        case 'template3':
+          previewImage.src = 'assets/Temp3.png';
+          break;
+        case 'template4':
+          previewImage.src = 'assets/Temp4.png';
+          break;
+        case 'template5':
+          previewImage.src = 'assets/Temp5.png';
+          break;
+        case 'template6':
+          previewImage.src = 'assets/Temp6.png';
+          break;
+        case 'template7':
+          previewImage.src = 'assets/Temp7.png';
+          break;
+        case 'template8':
+          previewImage.src = 'assets/Temp8.png';
+          break;
+        case 'template9':
+          previewImage.src = 'assets/Temp9.png';
+          break;
+        default:
+          previewImage.src = 'assets/defaultTemp.png';
+      }
+    }
+    
+    // Check if user is logged in
+    if (localStorage.getItem('isLoggedIn') !== 'true') {
+      window.location.href = 'login.html';
+    }
+    
+    // Display username
+    document.getElementById('usernameDisplay').textContent = localStorage.getItem('username') || 'User';
+    
+    // Logout functionality
+    function logout() {
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('username');
+      window.location.href = 'login.html';
+    }
+    
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      initBackgroundSlideshow();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Template 8 — Preview</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .background-slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+    
+    .background-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+    
+    .background-slide.active {
+      opacity: 1;
+    }
+    
+    .background-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, 
+        rgba(0, 0, 0, 0.7) 0%, 
+        rgba(0, 0, 0, 0.5) 50%, 
+        rgba(0, 0, 0, 0.7) 100%);
+      z-index: -1;
+    }
+    
+    .topbar {
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      z-index: 10;
+    }
+    
+    .topbar h1 {
+      background: linear-gradient(45deg, #fff, #e5e7eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin: 0;
+      padding: 1rem;
+    }
+    
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 18px auto;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn.primary {
+      background: linear-gradient(45deg, #2563eb, #3b82f6);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+    }
+    
+    .btn.primary:hover {
+      background: linear-gradient(45deg, #1d4ed8, #2563eb);
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* Background controls */
+    .bg-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .bg-btn {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+    }
+    
+    .bg-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+      .page {
+        width: 95%;
+        margin: 10px auto;
+      }
+      
+      .actions {
+        flex-wrap: wrap;
+      }
+      
+      .btn {
+        flex: 1;
+        min-width: 120px;
+      }
+      
+      .bg-controls {
+        bottom: 10px;
+        right: 10px;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Slideshow -->
+  <div class="background-slideshow" id="backgroundSlideshow"></div>
+  <div class="background-overlay"></div>
+  
+  <!-- Background Controls -->
+  <div class="bg-controls">
+    <button class="bg-btn" onclick="previousBackground()">← Prev</button>
+    <button class="bg-btn" onclick="toggleSlideshow()" id="slideshowToggle">Pause</button>
+    <button class="bg-btn" onclick="nextBackground()">Next →</button>
+  </div>
+
+  <header class="topbar">
+    <h1>Template 8 — Preview</h1>
+  </header>
+
+  <div id="resumeOutput" class="page template8">
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="goBack()">Back</button>
+    <button class="btn" onclick="goHome()">Home</button>
+    <button class="btn primary" onclick="downloadPDF()">Download PDF</button>
+    <button class="btn" onclick="downloadIMG()">Download Image</button>
+    <button class="btn" onclick="downloadDOC()">Download DOC</button>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Background images configuration
+    const backgroundImages = [
+      'assets/backgrounds/bg1.jpg',
+      'assets/backgrounds/bg2.jpg',
+      'assets/backgrounds/bg3.jpg',
+      'assets/backgrounds/bg4.jpg',
+      'assets/backgrounds/bg5.jpg',
+      'assets/backgrounds/bg6.jpg'
+    ];
+    
+    const fallbackImages = [
+      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80',
+      'https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80',
+      'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80',
+      'https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80',
+      'https://images.unsplash.com/photo-1547658719-da2b51169166?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80'
+    ];
+    
+    let currentBgIndex = 0;
+    let slideshowInterval;
+    let isSlideshowRunning = true;
+    
+    function initBackgroundSlideshow() {
+      const slideshowContainer = document.getElementById('backgroundSlideshow');
+      const imagesToUse = backgroundImages.length > 0 ? backgroundImages : fallbackImages;
+      
+      imagesToUse.forEach((imageUrl, index) => {
+        const slide = document.createElement('div');
+        slide.className = `background-slide ${index === 0 ? 'active' : ''}`;
+        slide.style.backgroundImage = `url('${imageUrl}')`;
+        slideshowContainer.appendChild(slide);
+      });
+      
+      startSlideshow();
+    }
+    
+    function startSlideshow() {
+      if (slideshowInterval) clearInterval(slideshowInterval);
+      
+      slideshowInterval = setInterval(() => {
+        nextBackground();
+      }, 5000);
+      
+      isSlideshowRunning = true;
+      document.getElementById('slideshowToggle').textContent = 'Pause';
+    }
+    
+    function stopSlideshow() {
+      if (slideshowInterval) {
+        clearInterval(slideshowInterval);
+        slideshowInterval = null;
+      }
+      isSlideshowRunning = false;
+      document.getElementById('slideshowToggle').textContent = 'Play';
+    }
+    
+    function toggleSlideshow() {
+      if (isSlideshowRunning) {
+        stopSlideshow();
+      } else {
+        startSlideshow();
+      }
+    }
+    
+    function nextBackground() {
+      const slides = document.querySelectorAll('.background-slide');
+      if (slides.length === 0) return;
+      
+      slides[currentBgIndex].classList.remove('active');
+      currentBgIndex = (currentBgIndex + 1) % slides.length;
+      slides[currentBgIndex].classList.add('active');
+    }
+    
+    function previousBackground() {
+      const slides = document.querySelectorAll('.background-slide');
+      if (slides.length === 0) return;
+      
+      slides[currentBgIndex].classList.remove('active');
+      currentBgIndex = (currentBgIndex - 1 + slides.length) % slides.length;
+      slides[currentBgIndex].classList.add('active');
+    }
+    
+    // Check if user is logged in
+    if (localStorage.getItem('isLoggedIn') !== 'true') {
+      window.location.href = 'login.html';
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      initBackgroundSlideshow();
+    });
+  </script>
+</body>
+</html>
